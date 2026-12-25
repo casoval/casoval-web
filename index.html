@@ -75,6 +75,13 @@ h2{font-weight:700;font-size:clamp(1.6rem,3vw,2.2rem);letter-spacing:-.01em;colo
 .rino li.pronto{color:var(--suave)}
 .rino li.pronto::before{background:var(--linea)}
 .rino .nombre{font-size:2.6rem;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--marino)}
+.rino .nombre{display:flex;align-items:center;gap:.8rem}
+.rino .nombre img{width:120px}
+.nombre span{color:#0b7a70}
+.rino.gest{border-top-color:#0b7a70}
+.rino.gest .btn{background:#0b7a70;border-color:#0b7a70;color:#fff}
+.rino.gest li::before{background:#0b7a70}
+.rino.gest .estado{background:#e3f5f2}
 .mas{margin-top:1.4rem;color:var(--suave)}
 /* Contacto */
 .contacto{background:var(--marino);color:#fff;padding:4rem 0}
@@ -168,9 +175,9 @@ section{padding:3.5rem 0}
 <li class="pronto">Próximamente: gastos generales, utilidad e impuestos.</li>
 </ul>
 </article>
-<article class="rino">
+<article class="rino gest">
 <div class="logo">
-<p class="nombre">RinoGest</p>
+<p class="nombre"><img src="img/rinogest-logo.png" alt="">Rino<span>Gest</span></p>
 <span class="estado">En desarrollo</span>
 <h3>Del pedido de material al gasto de cada obra.</h3>
 <a class="btn btn-naranja" href="https://rinogest.casoval.com">Abrir RinoGest</a>
