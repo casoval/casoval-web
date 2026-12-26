@@ -105,6 +105,14 @@ nav{gap:1rem;font-size:.88rem}
 section{padding:3.5rem 0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.rino{width:min(900px,92%);margin:3rem auto;text-align:center}
+.rino>a{display:block;text-decoration:none;color:var(--marino)}
+.rino ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:1.2rem;justify-content:center;margin:1.5rem 0}
+.rino li{width:220px;background:#fff;border:1px solid var(--linea);border-bottom:4px solid var(--c);border-radius:12px;padding:1.2rem;animation:flota 4s ease-in-out infinite;transition:scale .2s}
+.rino li+li{animation-delay:-2s}.rino>a:hover li{scale:1.04}
+.rino li img{height:48px;width:100%;object-fit:contain}.rino li span{display:block;margin-top:.5rem}
+@keyframes flota{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.rino li{animation:none}}
 </style>
 </head>
 <body>
@@ -113,7 +121,7 @@ section{padding:3.5rem 0}
 <a href="#inicio" aria-label="Casoval, inicio"><img src="img/casoval-logo.webp" width="1000" height="358" alt="Casoval S.R.L. Ingeniería &amp; Construcción"></a>
 <nav aria-label="Principal">
 <a href="#servicios">Servicios</a>
-<a href="#plataformas">Plataformas</a>
+<a href="#plataformas">Apps</a>
 <a href="#contacto">Contacto</a>
 </nav>
 </div>
@@ -126,7 +134,7 @@ section{padding:3.5rem 0}
 <p>Ejecutamos proyectos, asesoramos a quienes construyen y desarrollamos el software que usamos para presupuestar, planificar y gestionar obras.</p>
 <div class="acciones">
 <a class="btn btn-marino" href="#contacto">Escribir a Casoval</a>
-<a class="btn btn-borde" href="apps/">Ver apps</a>
+<a class="btn btn-borde" href="apps/">Apps Rino</a>
 </div>
 </div>
 <img class="marca" src="img/casoval-marca.webp" width="464" height="590" alt="">
@@ -154,44 +162,10 @@ section{padding:3.5rem 0}
 </ul>
 </div>
 </section>
-<section id="plataformas">
-<div class="wrap">
-<h2>Plataformas</h2>
-<p class="intro">Programas desarrollados por Casoval para resolver tareas concretas del sector.</p>
-<article class="rino">
-<div class="logo">
-<img src="img/rinocost-logo.webp" width="557" height="139" alt="RinoCost: presupuesta, planifica, ahorra">
-<span class="estado">En desarrollo</span>
-<h3>De la convocatoria al presupuesto y al cronograma.</h3>
-<a class="btn btn-naranja" href="apps/">Ver RinoCost en Apps</a>
-</div>
-<ul>
-<li>Importa el Formulario B-1 y las especificaciones técnicas en PDF, sin cambiar ítems, unidades ni cantidades.</li>
-<li>Vincula tus análisis de precios unitarios con cada ítem del presupuesto.</li>
-<li>Cada rendimiento muestra de dónde sale, para saber el origen de cada precio.</li>
-<li>Programa la obra con duraciones, ruta crítica y fechas límite por módulo.</li>
-<li>Exporta a Excel el presupuesto, los análisis de precios, los recursos y el cronograma.</li>
-<li class="pronto">Próximamente: gastos generales, utilidad e impuestos.</li>
-</ul>
-</article>
-<article class="rino gest">
-<div class="logo">
-<p class="nombre"><img src="img/rinogest-logo.png" alt="">Rino<span>Gest</span></p>
-<span class="estado">En desarrollo</span>
-<h3>Del pedido de material al gasto de cada obra.</h3>
-<a class="btn btn-naranja" href="apps/">Ver RinoGest en Apps</a>
-</div>
-<ul>
-<li>Sigue cada pedido por sus pasos: aprobación, entrega de dinero, compra y recepción.</li>
-<li>Controla el dinero entregado, las compras a crédito y las deudas con su vencimiento.</li>
-<li>Lleva el almacén, con devoluciones de obra e inventario físico.</li>
-<li>Muestra el avance de cada obra.</li>
-<li>Registra al personal y sus planillas.</li>
-</ul>
-</article>
-<p class="mas">Iremos sumando más plataformas.</p>
-</div>
-</section>
+<section id="plataformas"><div class="rino">
+<h2>Apps Rino para tu obra</h2><p>Presupuesta y controla tu obra con una sola cuenta. Gratis con una app a tu elección.</p>
+<a href="apps/" aria-label="Ver las apps Rino"><ul><li style="--c:#b85400"><img src="img/rinocost-logo.webp" alt="RinoCost"><span>Presupuestos de obra</span></li><li style="--c:#0f766e"><img src="img/rinogest-logo.png" alt="RinoGest"><span>Gestión de obras</span></li></ul><b>Ver las apps Rino →</b></a>
+</div></section>
 <section id="contacto" class="contacto">
 <div class="wrap">
 <div>
