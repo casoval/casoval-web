@@ -24,29 +24,105 @@ h2{font-size:1.4rem;color:#10244d}
 ul{padding-left:1.2rem;flex:1}
 .btn{display:block;text-align:center;padding:.8rem;border-radius:5px;background:var(--c);color:#fff;font-weight:600;text-decoration:none}
 footer{margin:2rem 0 3rem;color:#4d5a73}
+nav{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:flex-end}
+button{font:inherit;padding:.5rem .9rem;border:1px solid #10244d;border-radius:5px;background:#fff;color:#10244d;cursor:pointer}
+dialog{margin:auto;width:min(400px,92%);padding:1.5rem;border:1px solid #d3dbe9;border-radius:8px}
+label{display:block;margin:.8rem 0}input{display:block;width:100%;padding:.6rem;font:inherit}
+#error{color:#b00020}#aviso{margin-top:1rem;font-weight:600}[hidden]{display:none!important}
 :focus-visible{outline:3px solid #f47b20;outline-offset:3px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a href="../"><img src="../img/casoval-logo.webp" alt="Casoval, inicio"></a><a href="../">Volver a Casoval</a></div></header>
+<header><div class="wrap"><a href="../"><img src="../img/casoval-logo.webp" alt="Casoval, inicio"></a><nav><span id="quien"></span> <button id="entrar">Iniciar sesión</button> <button id="crear">Crear cuenta</button> <button id="salir" hidden>Salir</button> <a href="../">Volver a Casoval</a></nav></div></header>
 <main class="wrap">
 <h1>Apps Rino para tu obra</h1>
 <p>Presupuesta con RinoCost y controla la ejecución con RinoGest.</p>
-<div class="apps">
+<p id="aviso" role="status"></p>
+<dialog id="caja"><form id="f">
+<h2 id="titulo"></h2>
+<label id="l-nombres">Nombres<input name="nombres" autocomplete="given-name" maxlength="120"></label>
+<label id="l-apellidos">Apellidos<input name="apellidos" autocomplete="family-name" maxlength="120"></label>
+<label id="l-correo">Correo<input name="correo" type="email" autocomplete="email" required></label>
+<label id="l-clave">Contraseña<input name="clave" type="password" maxlength="128"></label>
+<label id="l-codigo">Código que llegó a tu correo<input name="codigo" inputmode="numeric" autocomplete="one-time-code"></label>
+<p id="error" role="alert"></p>
+<button>Continuar</button> <button type="button" id="cerrar">Cancelar</button>
+<p><a href="https://rinocost.casoval.com">Olvidé mi contraseña</a></p>
+</form></dialog>
+<h2 id="t-mias" hidden>Tus apps</h2><div class="apps" id="mias"></div>
+<h2 id="t-otras" hidden>Más apps</h2>
+<div class="apps" id="otras">
 <article style="--c:#b85400">
 <img src="../img/rinocost-logo.webp" alt="RinoCost">
 <h2>Presupuestos</h2>
 <ul><li>Proyectos e ítems de obra</li><li>Análisis de precios unitarios</li><li>Bibliotecas de ítems e insumos</li></ul>
-<a class="btn" href="https://rinocost.casoval.com">Entrar o registrarse en RinoCost</a>
+<a class="btn" data-app="rinocost" href="https://rinocost.casoval.com">Usar</a>
 </article>
 <article style="--c:#0f766e">
 <img src="../img/rinogest-logo.png" alt="">
 <h2>RinoGest, gestión de obras</h2>
 <ul><li>Pedidos, compras y dinero</li><li>Almacén con notas de entrada, salida y traslado</li><li>Personal y avance de obra</li></ul>
-<a class="btn" href="https://rinogest.casoval.com">Entrar a RinoGest</a>
+<a class="btn" data-app="rinogest" href="https://rinogest.casoval.com">Usar</a>
 </article>
 </div>
-<footer>RinoGest todavía no admite registros nuevos. Si necesitas acceso, escribe a <a href="mailto:contacto@casoval.com">contacto@casoval.com</a>.</footer>
+<footer>Una sola cuenta para las apps Rino. Entra en cada una con el mismo correo y contraseña.</footer>
 </main>
+<script>
+const $ = (id) => document.getElementById(id), f = $("f");
+let modo = "entrar", mias = null, destino = null;
+async function api(ruta, datos, metodo) {
+  const r = await fetch("/api/auth/" + ruta, datos ? { method: metodo || "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "No se pudo completar. Revisa los datos.");
+  return j;
+}
+function abrir(m) {
+  modo = m; $("error").textContent = "";
+  $("titulo").textContent = { entrar: "Iniciar sesión", crear: "Crear cuenta", codigo: "Verifica tu correo" }[m];
+  for (const [campo, ver] of [["nombres", m === "crear"], ["apellidos", m === "crear"], ["correo", m !== "codigo"], ["clave", m !== "codigo"], ["codigo", m === "codigo"]]) {
+    $("l-" + campo).hidden = !ver; f[campo].required = ver;
+  }
+  if (!$("caja").open) $("caja").showModal();
+}
+function pintar() {
+  $("entrar").hidden = $("crear").hidden = !!mias; $("salir").hidden = !mias;
+  document.querySelectorAll("[data-app]").forEach((b) => {
+    const a = b.dataset.app;
+    b.textContent = !mias ? "Usar" : !mias.gratuita ? "Elegir gratis" : mias.gratuita === a ? "Abrir" : mias.cambios_restantes > 0 ? "Cambiar mi app gratuita a esta" : "Disponible con plan (pronto)";
+  });
+  document.querySelectorAll("article").forEach((x) => $(mias && mias.gratuita === x.querySelector("[data-app]").dataset.app ? "mias" : "otras").append(x));
+  $("t-mias").hidden = !(mias && mias.gratuita); $("t-otras").hidden = !mias;
+  $("quien").textContent = mias ? "Sesión iniciada" : "";
+  $("aviso").textContent = !mias ? "" : mias.gratuita ? "Cambios de app gratuita disponibles: " + mias.cambios_restantes : "Elige tu app gratuita. Después podrás cambiarla una sola vez.";
+}
+async function cargar() {
+  try { mias = await api("apps"); } catch { mias = null; }
+  pintar();
+}
+document.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", async (e) => {
+  const a = b.dataset.app;
+  if (mias && mias.gratuita === a) return;
+  e.preventDefault();
+  if (!mias) { destino = a; return abrir("crear"); }
+  if (mias.gratuita && !mias.cambios_restantes) return;
+  if (!confirm(mias.gratuita ? "Vas a usar tu único cambio. ¿Continuar?" : "¿Elegir esta como tu app gratuita?")) return;
+  try { mias = await api("apps/gratuita", { app: a }, "PUT"); pintar(); } catch (x) { $("aviso").textContent = x.message; }
+}));
+$("entrar").onclick = () => abrir("entrar");
+$("crear").onclick = () => abrir("crear");
+$("cerrar").onclick = () => $("caja").close();
+$("salir").onclick = async () => { await api("logout", {}).catch(() => {}); mias = null; pintar(); };
+f.onsubmit = async (e) => {
+  e.preventDefault(); $("error").textContent = "";
+  const v = Object.fromEntries(new FormData(f));
+  try {
+    if (modo === "crear") { await api("registro/solicitar", { nombres: v.nombres, apellidos: v.apellidos, correo: v.correo, clave: v.clave }); return abrir("codigo"); }
+    if (modo === "codigo") await api("registro/verificar", { correo: v.correo, codigo: v.codigo });
+    else await api("login", { correo: v.correo, clave: v.clave });
+    $("caja").close(); f.reset(); await cargar();
+  } catch (x) { $("error").textContent = x.message; }
+};
+cargar();
+</script>
 </body>
 </html>
