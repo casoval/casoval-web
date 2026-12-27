@@ -3,11 +3,11 @@
 <title>Apps Rino | Casoval</title><link rel="icon" href="../img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../apps/estilo.css"></head><body>
-<header><div class="wrap"><a href="../"><img src="../img/casoval-logo.webp" alt="Casoval, inicio"></a><nav><span id="quien"></span> <button id="entrar">Iniciar sesión</button> <button id="crear">Crear cuenta</button> <button id="salir" hidden>Salir</button> <a href="../apps/">Apps Rino</a> <a href="../">Sitio Casoval</a></nav></div></header>
+<header><div class="wrap"><a href="../"><img src="../img/casoval-logo.webp" alt="Casoval, inicio"></a><nav><details id="menu" hidden><summary>Mi cuenta</summary><div id="enlaces"></div></details> <button id="entrar">Iniciar sesión</button> <button id="crear">Crear cuenta</button> <button id="salir" hidden>Salir</button> <a href="../apps/">Apps Rino</a> <a href="../">Sitio Casoval</a></nav></div></header>
 <main class="wrap">
 <p class="migas"><a href="../">Casoval</a> › Apps Rino</p>
 <h1>Apps Rino</h1><p>Una sola cuenta para todas las apps.</p>
-<aside class="gratis"><strong>Tu cuenta es gratis</strong><ul><li>Usas <b>una app sin límites</b>, la que elijas.</li><li>Puedes cambiar de app gratuita <b>una sola vez</b>.</li><li>Cada app adicional necesita su plan (disponible pronto).</li></ul></aside>
+<aside class="gratis"><strong>Tu cuenta es gratis</strong><ul><li>Gratis: eliges <b>una app</b> y la usas con <b>1 usuario y 1 proyecto</b>.</li><li>Puedes cambiar de app gratuita <b>una sola vez</b>.</li><li>Cada app adicional necesita su plan (disponible pronto).</li></ul></aside>
 <p id="aviso" role="status"></p>
 <dialog id="caja"><form id="f">
 <h2 id="titulo"></h2>
@@ -50,12 +50,13 @@ function pintar() {
   $("entrar").hidden = $("crear").hidden = !!mias; $("salir").hidden = !mias;
   document.querySelectorAll("[data-app]").forEach((b) => {
     const a = b.dataset.app;
-    b.textContent = !mias ? "Usar" : !mias.gratuita ? "Elegir gratis" : mias.gratuita === a ? "Abrir" : mias.cambios_restantes > 0 ? "Cambiar mi app gratuita a esta" : "Disponible con plan (pronto)";
+    b.textContent = !mias ? "Usar" : mias.activas.includes(a) ? "Abrir" : !mias.gratuita ? "Elegir gratis" : mias.gratuita === a ? "Abrir" : mias.cambios_restantes > 0 ? "Cambiar mi app gratuita a esta" : "Disponible con plan (pronto)";
   });
-  document.querySelectorAll("article").forEach((x) => $(mias && mias.gratuita === x.querySelector("[data-app]").dataset.app ? "mias" : "otras").append(x));
-  $("t-mias").hidden = !(mias && mias.gratuita); $("t-otras").hidden = !mias;
-  $("quien").textContent = mias ? "Sesión iniciada" : "";
-  $("aviso").textContent = !mias ? "" : mias.gratuita ? "Cambios de app gratuita disponibles: " + mias.cambios_restantes : "Elige tu app gratuita. Después podrás cambiarla una sola vez.";
+  document.querySelectorAll("article").forEach((x) => $(mias && mias.activas.includes(x.querySelector("[data-app]").dataset.app) ? "mias" : "otras").append(x));
+  $("t-mias").hidden = !(mias && mias.activas.length); $("menu").hidden = !mias;
+  $("enlaces").replaceChildren(...(mias ? mias.activas.map((a) => [a === "rinocost" ? "Abrir RinoCost" : "Abrir RinoGest", "https://" + a + ".casoval.com"]).concat(mias.admin ? [["Administración", "admin/"]] : []) : []).map(([t, h]) => { const e = document.createElement("a"); e.textContent = t; e.href = h; e.style.display = "block"; return e; })); $("t-otras").hidden = !mias;
+  
+  $("aviso").textContent = !mias ? "" : mias.admin ? "Cuenta de administrador: tienes todas las apps." : mias.gratuita ? "Cambios de app gratuita disponibles: " + mias.cambios_restantes : "Elige tu app gratuita. Después podrás cambiarla una sola vez.";
 }
 async function cargar() {
   try { mias = await api("apps"); } catch { mias = null; }
@@ -63,7 +64,7 @@ async function cargar() {
 }
 document.querySelectorAll("[data-app]").forEach((b) => b.addEventListener("click", async (e) => {
   const a = b.dataset.app;
-  if (mias && mias.gratuita === a) return;
+  if (mias && mias.activas.includes(a)) return;
   e.preventDefault();
   if (!mias) { destino = a; return abrir("crear"); }
   if (mias.gratuita && !mias.cambios_restantes) return;

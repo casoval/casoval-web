@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Administración de apps | Casoval</title><link rel="stylesheet" href="../estilo.css">
+<style>table{width:100%;border-collapse:collapse;background:#fff}td,th{padding:.6rem;border-bottom:1px solid #d3dbe9;text-align:left}.tabla{overflow-x:auto}label{display:inline-block;margin:0 .8rem 0 0}label input{display:inline;width:auto}</style></head><body>
+<main class="wrap">
+<p class="migas"><a href="../">Apps Rino</a> › Administración</p>
+<h1>Administración de apps</h1>
+<div class="puntos" id="resumen"></div>
+<p><a href="https://rinocost.casoval.com">Administración de RinoCost</a> (sus usuarios, planes y pagos)</p>
+<h2>Empresas en RinoGest</h2><p id="egest" role="status"></p>
+<div class="tabla"><table><thead><tr><th>Empresa</th><th>Usuarios</th><th>Proyectos</th><th>Plan</th></tr></thead><tbody id="empresas"></tbody></table></div>
+<h2>Cuentas y apps</h2><p id="estado" role="status">Cargando…</p>
+<div class="tabla"><table><thead><tr><th>Cuenta</th><th>App gratuita</th><th>Habilitar además</th><th></th></tr></thead><tbody id="filas"></tbody></table></div>
+</main>
+<script>
+const APPS = { rinocost: "RinoCost", rinogest: "RinoGest" }, $ = (id) => document.getElementById(id);
+const nodo = (tipo, texto) => { const n = document.createElement(tipo); if (texto) n.textContent = texto; return n; };
+async function api(ruta, datos) {
+  const r = await fetch("/api/auth/apps/cuentas" + ruta, datos ? { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
+  if (!r.ok) throw new Error(r.status === 401 ? "Inicia sesión en Apps Rino." : r.status === 403 ? "Solo el administrador puede ver esta página." : "No se pudo completar.");
+  return r.json();
+}
+const vistos = {};
+function datos(t, v) { if (!vistos[t]) { const d = nodo("div"); d.append(nodo("h3", t), vistos[t] = nodo("p")); $("resumen").append(d); } vistos[t].textContent = v; }
+const PLANES = { gratuito: "Gratis", basico: "Básico", profesional: "Profesional", empresa: "Empresarial", corporativo: "Corporativo" };
+const GEST = "https://rinogest.casoval.com/api/plataforma/empresas";
+async function empresas() {
+  const r = await fetch(GEST, { credentials: "include" });
+  if (!r.ok) throw new Error("No se pudo leer RinoGest.");
+  const lista = await r.json();
+  datos("Empresas en RinoGest", lista.length);
+  datos("Usuarios en RinoGest", lista.reduce((s, e) => s + e.usuarios, 0));
+  $("empresas").replaceChildren(...lista.map((e) => {
+    const tr = nodo("tr"), td = nodo("td"), s = nodo("select");
+    Object.entries(PLANES).forEach(([k, t]) => { const o = nodo("option", t); o.value = k; o.disabled = k === "corporativo"; s.append(o); });
+    s.value = e.plan; s.setAttribute("aria-label", "Plan de " + e.nombre);
+    s.onchange = async () => {
+      if (!confirm("¿Cambiar el plan de " + e.nombre + "?")) { s.value = e.plan; return; }
+      const x = await fetch(GEST + "/" + e.id, { method: "PUT", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: s.value }) });
+      $("egest").textContent = x.ok ? "Plan guardado." : "No se pudo guardar."; await empresas();
+    };
+    td.append(s);
+    tr.append(nodo("td", e.nombre), nodo("td", e.usuarios + " de " + e.max_usuarios), nodo("td", e.proyectos + " de " + e.max_proyectos), td);
+    return tr;
+  }));
+}
+async function cargar() {
+  const lista = await api("");
+  $("estado").textContent = lista.length + " cuentas";
+  const n = (f) => lista.filter(f).length;
+  datos("Cuentas", lista.length); datos("Administradores", n((c) => c.admin));
+  Object.entries(APPS).forEach(([k, t]) => datos("Eligieron " + t + " gratis", n((c) => c.gratuita === k)));
+  datos("Sin elegir", n((c) => !c.gratuita && !c.admin));
+  $("filas").replaceChildren(...lista.map((c) => {
+    const tr = nodo("tr"), quien = nodo("td", c.nombre), permisos = nodo("td"), accion = nodo("td");
+    quien.append(nodo("br"), nodo("small", c.correo));
+    const casillas = Object.entries(APPS).map(([k, n]) => {
+      const l = nodo("label"), i = nodo("input"); i.type = "checkbox"; i.value = k; i.checked = c.admin || c.extras.includes(k); i.disabled = c.admin;
+      l.append(i, " " + n); permisos.append(l); return i;
+    });
+    const guardar = async (reiniciar) => {
+      try { await api("/" + c.id, { extras: casillas.filter((i) => i.checked).map((i) => i.value), reiniciar }); await cargar(); $("estado").textContent = "Guardado: " + c.correo; }
+      catch (e) { $("estado").textContent = e.message; }
+    };
+    if (c.admin) accion.textContent = "Administrador";
+    else {
+      const g = nodo("button", "Guardar"), r = nodo("button", "Reiniciar elección");
+      g.onclick = () => guardar(false); r.onclick = () => { if (confirm("¿Borrar la app gratuita de " + c.correo + "?")) guardar(true); };
+      accion.append(g, " ", r);
+    }
+    tr.append(quien, nodo("td", APPS[c.gratuita] || "Sin elegir"), permisos, accion);
+    return tr;
+  }));
+}
+empresas().catch((e) => { $("egest").textContent = e.message; });
+cargar().catch((e) => { $("estado").textContent = e.message; });
+</script>
+</body></html>
