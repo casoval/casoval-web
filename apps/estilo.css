@@ -21,3 +21,7 @@ label{display:block;margin:.7rem 0}input{display:block;width:100%;padding:.55rem
 footer{margin:2.5rem 0 2rem;color:#4d5a73;font-size:.9rem}
 :focus-visible{outline:3px solid #f47b20;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+details{position:relative}summary{list-style:none}summary::-webkit-details-marker{display:none}
+#enlaces{position:absolute;right:0;top:110%;z-index:5;min-width:180px;background:#fff;border:1px solid #d3dbe9;border-radius:8px;box-shadow:0 10px 24px #10244d22}
+#enlaces a{padding:.6rem .9rem;text-decoration:none}#enlaces a:hover{background:#f2f5fa}
+#salir{order:9}
